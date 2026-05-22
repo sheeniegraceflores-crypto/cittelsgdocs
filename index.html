@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAS | LSG & Org System</title>
+    <link rel="stylesheet" href="./src/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 antialiased">
+
+    <div id="auth-screen" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-6 transition-all duration-700">
+        <div class="absolute inset-0 z-0 overflow-hidden">
+            <div class="absolute inset-0 bg-[#000080]"></div>
+            <img src="/assets/img/balangay-bg.png" alt="Background" class="absolute inset-0 w-full h-full object-cover opacity-40 blur-[8px] scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#000080] via-transparent to-[#000080]/30"></div>
+        </div>
+
+        <div class="relative z-10 bg-white/5 border border-white/10 w-full max-w-md p-10 md:p-14 rounded-[40px] shadow-2xl backdrop-blur-md space-y-8">
+            <div class="text-center">
+                <div class="inline-flex p-4 rounded-3xl bg-white/10 mb-4">
+                    <i data-lucide="compass" class="w-10 h-10 text-blue-300"></i>
+                </div>
+                <h1 class="text-3xl font-black text-white tracking-tight">CITTE LSG & Org</h1>
+                <p class="text-blue-200/60 text-[10px] uppercase tracking-[0.2em] font-bold">Automated System</p>
+            </div>
+
+            <div id="form-login" class="space-y-4">
+                <input type="email" id="login-email" placeholder="Email Address" class="w-full px-6 py-4 bg-white/10 text-white placeholder:text-slate-400 rounded-2xl border border-white/10 outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                <input type="password" id="login-password" placeholder="Password" class="w-full px-6 py-4 bg-white/10 text-white placeholder:text-slate-400 rounded-2xl border border-white/10 outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                <button id="btn-login-exec" class="w-full bg-white text-[#000080] py-4 rounded-2xl font-black hover:bg-blue-50 active:scale-95 transition-all shadow-xl">Sign In</button>
+            </div>
+
+            <div id="form-signup" class="space-y-4 hidden">
+                <input type="text" id="signup-name" placeholder="Officer Full Name" class="w-full px-6 py-4 bg-white/10 text-white placeholder:text-slate-400 rounded-2xl border border-white/10 outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                <input type="email" id="signup-email" placeholder="Org Email" class="w-full px-6 py-4 bg-white/10 text-white placeholder:text-slate-400 rounded-2xl border border-white/10 outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                <input type="password" id="signup-password" placeholder="Create Password" class="w-full px-6 py-4 bg-white/10 text-white placeholder:text-slate-400 rounded-2xl border border-white/10 outline-none focus:ring-2 focus:ring-blue-400 transition-all">
+                <select id="signup-org" class="w-full px-6 py-4 bg-white/10 text-slate-300 rounded-2xl border border-white/10 outline-none focus:ring-2 focus:ring-blue-400 appearance-none">
+                    <option value="" disabled selected class="text-slate-900">Select Organization</option>
+                    <option value="HERO Organization" class="text-slate-900">HERO (Education)</option>
+                    <option value="PSTTS Organization" class="text-slate-900">PSTTS (Technology)</option>
+                    <option value="CITTE LSG" class="text-slate-900">CITTE LSG (Student Govt)</option>
+                </select>
+                <button id="btn-signup-exec" class="w-full bg-blue-500 text-white py-4 rounded-2xl font-black hover:bg-blue-400 active:scale-95 transition-all">Create Account</button>
+            </div>
+
+            <p id="auth-feedback" class="text-center text-xs text-red-300 font-medium hidden"></p>
+
+            <div class="text-center pt-6 border-t border-white/10">
+                <span class="text-slate-400 text-sm" id="toggle-text">New officer?</span>
+                <button onclick="toggleAuthForm()" id="btn-auth-toggle" class="text-white text-sm font-bold hover:underline ml-1">Sign up now.</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" class="hidden flex min-h-screen">
+        
+        <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[90] hidden xl:hidden transition-opacity duration-300"></div>
+
+        <aside id="sidebar-main" class="fixed inset-y-0 left-0 z-[100] w-72 bg-white border-r border-slate-200 flex flex-col shadow-2xl transition-transform duration-300 -translate-x-full xl:translate-x-0">
+            
+            <div class="flex justify-end p-4 xl:hidden">
+                <button id="close-sidebar" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
+                    <i data-lucide="x" style="width: 24px; height: 24px;"></i>
+                </button>
+            </div>
+
+            <div class="p-8 mb-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-[#000080] rounded-2xl flex items-center justify-center shadow-lg shadow-[#000080]/20 rotate-3">
+                        <i data-lucide="compass" class="text-white w-6 h-6 -rotate-3"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black text-slate-800 leading-none tracking-tighter">OAS Portal</h1>
+                        <span class="text-[10px] font-black text-[#000080] uppercase tracking-[0.2em] opacity-50">System v2.1</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-4 space-y-8 overflow-y-auto pt-4 custom-scrollbar">
+                <div>
+                    <p class="px-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.25em] mb-4">Core Modules</p>
+                    <div class="space-y-1">
+                        <a href="#dashboard" class="nav-item group active w-full flex items-center">
+                            <i data-lucide="layout-dashboard" class="nav-icon"></i> Dashboard
+                        </a>
+                        <a href="#students" class="nav-item group w-full flex items-center">
+                            <i data-lucide="users" class="nav-icon"></i> Students
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="px-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.25em] mb-4">Operations</p>
+                    <div class="space-y-1">
+                        <a href="#events" class="nav-item group w-full flex items-center">
+                            <i data-lucide="calendar-range" class="nav-icon"></i> Events
+                        </a>
+                        <a href="#finance" class="nav-item group w-full flex items-center">
+                            <i data-lucide="wallet" class="nav-icon"></i> Finance
+                        </a>
+                        <a href="#attendance" class="nav-item group w-full flex items-center">
+                            <i data-lucide="qr-code" class="nav-icon"></i> Attendance
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="px-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.25em] mb-4">System Access</p>
+                    <div class="space-y-1">
+                        <a href="#manage-users" id="btn-manage-users" class="nav-item group w-full flex items-center">
+                            <i data-lucide="shield-check" class="nav-icon text-indigo-500"></i> Manage Admins
+                        </a>
+                        <a href="#manage-staff" id="btn-manage-staff" class="nav-item group w-full flex items-center">
+                            <i data-lucide="user-cog" class="nav-icon text-emerald-500"></i> Manage Staff
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="p-4 mt-auto border-t border-slate-100 bg-slate-50/50">
+                <div class="bg-white p-3 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-3">
+                    <div class="flex-1 min-w-0 px-2">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Organization</p>
+                        <p id="display-org-name" class="text-xs font-bold text-slate-800 truncate">Loading...</p>
+                    </div>
+                    <button id="btn-logout" class="p-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 xl:ml-72 bg-slate-50 min-h-screen">
+            <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-40">
+                <div class="flex items-center gap-4">
+                    <button id="open-sidebar" class="xl:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-xl transition-all">
+                        <i data-lucide="menu" style="width: 24px; height: 24px;"></i>
+                    </button>
+                    <h2 id="current-page-title" class="text-2xl font-black text-[#000080]">Dashboard</h2>
+                </div>
+                
+                <div class="flex items-center gap-2 md:gap-4">
+                    <div class="relative">
+                        <button id="btn-notifications" class="relative p-2.5 text-slate-400 hover:text-[#000080] hover:bg-blue-50 rounded-xl transition-all group">
+                            <i data-lucide="bell" class="w-5 h-5 group-hover:rotate-12 transition-transform"></i>
+                            <span id="noti-badge" class="absolute top-2.5 right-2.5 w-2 h-2 bg-red-600 rounded-full border-2 border-white hidden animate-pulse"></span>
+                        </button>
+
+                        <div id="noti-dropdown" class="absolute right-0 mt-3 w-80 bg-white border border-slate-200 rounded-[28px] shadow-2xl py-5 z-50 hidden animate-in fade-in slide-in-from-top-2">
+                            <div class="px-6 pb-4 border-b border-slate-100 flex justify-between items-center">
+                                <h3 class="font-black text-sm text-slate-800 tracking-tight">Activity Feed</h3>
+                                <span class="text-[9px] bg-blue-600 text-white px-2 py-0.5 rounded-full font-black uppercase tracking-tighter">Live Monitor</span>
+                            </div>
+                            <div id="noti-list" class="max-h-[380px] overflow-y-auto custom-scrollbar">
+                                <div class="p-10 text-center space-y-3">
+                                    <i data-lucide="activity" class="w-8 h-8 text-slate-200 mx-auto"></i>
+                                    <p class="text-xs text-slate-400 font-medium">Monitoring system activity...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 border-l pl-4 border-slate-100">
+                        <div class="text-right hidden sm:block">
+                            <p id="user-full-name" class="text-sm font-bold">Admin User</p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Officer</p>
+                        </div>
+                        <img id="user-avatar" src="https://ui-avatars.com/api/?name=Admin&background=000080&color=fff" class="w-10 h-10 rounded-full border-2 border-white shadow-sm">
+                    </div>
+                </div>
+            </header>
+
+            <div id="content-viewport" class="p-8">
+                <div id="mod-dashboard" class="module-container">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm mt-6">
+                        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Live Audit Logs</h3>
+                        <div id="audit-log-list" class="space-y-1"></div>
+                    </div>
+                </div>
+                <div id="mod-students" class="module-container hidden"></div>
+                <div id="mod-events" class="module-container hidden"></div>
+                <div id="mod-finance" class="module-container hidden"></div>
+                <div id="mod-attendance" class="module-container hidden"></div>
+                
+                <div id="mod-manage-users" class="module-container hidden"></div>
+                <div id="mod-manage-staff" class="module-container hidden"></div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="./src/js/main.js"></script>
+    <script>
+        function toggleAuthForm() {
+            const loginForm = document.getElementById('form-login');
+            const signupForm = document.getElementById('form-signup');
+            const toggleText = document.getElementById('toggle-text');
+            const toggleBtn = document.getElementById('btn-auth-toggle');
+
+            if (signupForm.classList.contains('hidden')) {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                toggleText.innerText = "Already an officer?";
+                toggleBtn.innerText = "Sign in now.";
+            } else {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                toggleText.innerText = "New officer?";
+                toggleBtn.innerText = "Sign up now.";
+            }
+        }
+    </script>
+</body>
+</html>
